@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: splitsmart-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: splitsmart-db
+          property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: splitsmart-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: splitsmart-db
+          property: password
+      - key: APP_JWT_SECRET
+        generateValue: true
+      - key: APP_CORS_ALLOWED_ORIGIN
+        value: https://splitsmart-web.onrender.com
+      - key: APP_FRONTEND_URL
+        value: https://splitsmart-web.onrender.com
+
+  - type: web
+    name: splitsmart-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://splitsmart-api.onrender.com/api/v1
+
+databases:
+  - name: splitsmart-db
+    plan: free
+    databaseName: splitsmart
+    user: splitsmart
